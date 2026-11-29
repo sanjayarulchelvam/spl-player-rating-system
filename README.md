@@ -13,19 +13,28 @@ Internal tool of the Player Recruitment Department, Saudi Pro League. It rates p
 | `data/people.json` | Player details from Transfermarkt (name, nationality, club, contract, height, foot). |
 | `portraits/0.json … 63.json` | Player photos, split into 64 files and loaded on demand. |
 | `crests/0.json … 15.json` | Club crests, split into 16 files and loaded on demand. |
-| `_headers` | Cloudflare Pages headers: no search indexing, data files not cached. |
+| `_headers` | Response headers: no search indexing, data files not cached. |
+| `wrangler.jsonc` | Cloudflare Workers config: serves this folder as static files, `workers.dev` address on, preview URLs off. |
+| `.assetsignore` | Repo files that are not published to the site. |
 
 It is a static site: there is no server code and no build step.
 
-## Hosting (Cloudflare Pages)
+## Hosting (Cloudflare Workers)
 
-1. Workers & Pages → Create → Pages → Connect to Git → choose this repository.
-2. Build settings: framework **None**, build command **empty**, output directory **/**.
-3. Every push to `main` redeploys the site automatically.
+The site runs as a Cloudflare Worker named `spl-player-rating-system`, connected to this repository:
+
+- Address: https://spl-player-rating-system.sanjay-arulchelvam.workers.dev
+- Every push to `main` rebuilds and redeploys automatically (about a minute). Progress shows under the Worker's Deployments tab.
 
 ## Login (Cloudflare Access)
 
-Zero Trust → Access → Applications → Add a self-hosted application for the `*.pages.dev` address (and `*.<project>.pages.dev` for preview builds), with a policy that allows only approved emails or the SPL email domain, using One-time PIN login.
+Zero Trust → Access controls → Applications → **SPL Player Rating System** (self-hosted).
+
+- Destination: the Worker `spl-player-rating-system`, production and preview URLs.
+- Policy **SPL Staff** (Allow): only the people or email domain listed there can sign in. Edit this policy to give or remove access.
+- Login: One-time PIN (a code sent to the person's email). Sessions last 24 hours.
+
+Do not remove the Access application or turn off the policy while the `workers.dev` address is on.
 
 ## Running it locally
 
