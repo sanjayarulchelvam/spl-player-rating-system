@@ -2,6 +2,10 @@
   // Cloudflare Workers static-assets site: serves the files in this folder, no server code.
   "name": "spl-player-rating-system",
   "compatibility_date": "2025-09-01",
+  // Public address: spl-player-rating-system.sanjay-arulchelvam.workers.dev (behind Cloudflare Access).
+  "workers_dev": true,
+  // No per-version preview addresses, so there is only one address to protect.
+  "preview_urls": false,
   "assets": {
     "directory": "./",
     "not_found_handling": "single-page-application"
