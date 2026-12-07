@@ -229,6 +229,17 @@ tbody tr.click{cursor:pointer} tbody tr.click:hover{background:var(--surface-2)}
 .score i{display:inline-block;width:56px;height:6px;border-radius:3px;background:var(--track);position:relative;overflow:hidden}
 .score i b{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:3px}
 .ctr{text-align:center!important}
+.club-bar{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap}
+.club-id{display:flex;gap:16px;align-items:center}
+.club-id .field{width:300px;max-width:100%}
+.crest-xl .crest{width:72px;height:72px;border-radius:14px;font-size:18px}
+.club-bar #c-assess{margin-left:auto}
+.club-tbl{table-layout:fixed;width:100%}
+#c-th th:nth-child(1){width:240px} #c-th th:nth-child(2){width:70px} #c-th th:nth-child(3){width:110px;white-space:normal} #c-th th:nth-child(4),#c-th th:nth-child(5){width:130px;white-space:normal}
+#c-th th.catc{width:auto;max-width:none;padding-left:4px;padding-right:4px;letter-spacing:.02em;overflow-wrap:break-word}
+#c-tb td.catc,#c-tf td.catc{width:auto;max-width:none}
+#c-tb .nm-cell,#c-tf .nm-cell{display:flex;min-width:0;max-width:100%}
+#c-tb .nm-cell>strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 /* Rankings: fixed column widths so switching roles never shifts or overflows the table; attribute columns share what is left */
 #v-rankings .tbl-wrap table{table-layout:fixed;width:100%}
 #k-th th:nth-child(1){width:44px} #k-th th:nth-child(2){width:180px} #k-th th:nth-child(3){width:170px} #k-th th:nth-child(4){width:140px}
@@ -268,7 +279,8 @@ th.sort:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .zbar b.p{background:var(--pos)} .zbar b.n{background:var(--neg)}
 .zval{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:12px}
 .seasons{display:flex;flex-direction:column;gap:4px;font-size:13px}
-.filters{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.55fr) minmax(0,.65fr) minmax(0,1.1fr);gap:12px;align-items:end}
+.filters{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.65fr) minmax(0,.5fr) minmax(0,.6fr) minmax(0,1.1fr);gap:12px;align-items:end}
+.filters>.field:first-child{grid-column:1/-1}
 @media (max-width:860px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media (max-width:860px){.wgrid{grid-template-columns:minmax(0,1fr)}}
@@ -328,7 +340,7 @@ th.sort:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
       <div class="card asx-pos stack" style="gap:12px">
         <div class="stack" style="gap:4px"><p class="headline" id="a-pos-h"></p><p class="sub" id="a-pos-s"></p></div>
         <div class="tbl-wrap"><table class="tight"><thead id="a-pos-th"></thead><tbody id="a-pos-tb"></tbody><tfoot id="a-pos-tf"></tfoot></table></div>
-        <p class="hint">Current scores. Club average weighted by each player's share of the club's <span class="pos-s">centre-back</span> minutes in 2025/26 and 2026/27.</p>
+        <p class="hint">Current scores. Only players still at the club. Club average weighted by each one's share of the <span class="pos-s">centre-back</span> minutes they played for the club in 2025/26 and 2026/27.</p>
       </div>
       <div class="card asx-for stack" style="gap:12px">
         <div class="stack" style="gap:4px"><p class="headline" id="a-for-h"></p><p class="sub" id="a-for-s"></p></div>
@@ -345,6 +357,8 @@ th.sort:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
     <div class="card filters">
       <div class="field"><span class="lbl">Role</span><div class="seg" id="k-role"></div></div>
       <div class="field"><label for="k-league">League</label><select id="k-league"></select></div>
+      <div class="field"><label for="k-nat">Nationality</label><select id="k-nat"></select></div>
+      <div class="field"><label for="k-ft">Preferred foot</label><select id="k-ft"><option value="">Any</option><option>Right</option><option>Left</option><option>Both</option></select></div>
       <div class="field"><label for="k-age">Max age</label><input type="number" id="k-age" min="16" max="45" value="40"></div>
       <div class="field"><label for="k-rel">Min reliability</label><select id="k-rel"><option value="0">Any</option><option value="0.5">0.50</option><option value="0.6">0.60</option><option value="0.75" selected>0.75</option><option value="0.85">0.85</option></select></div>
       <div class="field"><label for="k-q">Search</label><input type="text" id="k-q" placeholder="Player or team"></div>
@@ -385,10 +399,14 @@ th.sort:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 
   <!-- CLUBS -->
   <section class="view" id="v-clubs" hidden>
-    <div class="stack" style="gap:6px"><h2>SPL clubs</h2><p class="lede">Each club's current <span class="pos-p">centre-backs</span>, with their share of the club's <span class="pos-s">centre-back</span> minutes across 2025/26 and 2026/27.</p></div>
-    <div class="field posf"><span class="lbl">Position</span><div class="seg pos-pick" role="group" aria-label="Position"></div></div>
-    <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap"><div class="field" style="width:320px;max-width:100%"><label for="c-club">Club</label><select id="c-club"></select></div><button class="btn ghost" id="c-assess" type="button">Assess a signing for this club</button></div>
-    <div class="tbl-wrap"><table><thead id="c-th"></thead><tbody id="c-tb"></tbody><tfoot id="c-tf"></tfoot></table></div>
+    <div class="stack" style="gap:6px"><h2>SPL clubs</h2><p class="lede">Each club's <span class="pos-p">centre-backs</span> who are still at the club, rated in the role you pick. Share of minutes is each player's share of the <span class="pos-s">centre-back</span> minutes these players played for the club in 2025/26 and 2026/27. Click a player to open his profile.</p></div>
+    <div class="card ctl-dark rk-bar"><div class="field" style="max-width:none"><span class="lbl">Position</span><div class="seg pos-pick" role="group" aria-label="Position" style="flex-wrap:wrap"></div></div></div>
+    <div class="card club-bar">
+      <div class="club-id"><span class="crest-xl" id="c-crest"></span><div class="field"><label for="c-club">Club</label><select id="c-club"></select></div></div>
+      <div class="field"><span class="lbl">Role</span><div class="seg" id="c-role"></div></div>
+      <button class="btn ghost" id="c-assess" type="button">Assess a signing for this club</button>
+    </div>
+    <div class="tbl-wrap"><table class="club-tbl"><thead id="c-th"></thead><tbody id="c-tb"></tbody><tfoot id="c-tf"></tfoot></table></div>
   </section>
 
   <!-- SETTINGS -->
@@ -463,6 +481,12 @@ const LG=D.leagues; let POSK, POS, PR, CATS, P, ROLE_NAMES, PT, SQ, CLUBS, roleO
 const lgShort=l=>l.replace(/ \(.*\)$/,'');
 const PEOPLE=D.people||{}, FLAGS=D.flags||{}, LOGOS=D.logos||{};
 const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+// Each SPL squad name -> its Transfermarkt club id: the club most of that squad's listed minutes belong to now ('Without Club' ignored)
+const CLUBCID={}; {const agg={}; for(const v of Object.values(D.positions)) v.squads.forEach(s=>{const pe=PEOPLE[v.players[s[1]][0]]; if(!pe||!pe.cid||pe.cid===515)return; const a=agg[s[0]]||(agg[s[0]]={}); a[pe.cid]=(a[pe.cid]||0)+s[2]}); for(const c in agg) CLUBCID[c]=+Object.entries(agg[c]).sort((x,y)=>y[1]-x[1])[0][0];}
+// Still at the club: Transfermarkt lists him there now. Players with no Transfermarkt club on record are kept.
+const atClub=(club,id)=>{const pe=PEOPLE[id]; return !pe||!pe.cid||CLUBCID[club]==null||pe.cid===CLUBCID[club]};
+// Shares of minutes re-based to the players still at each club, so they add up to 100%
+const renorm=rows=>{const g={}; rows.forEach(r=>(g[r.club]||(g[r.club]=[])).push(r)); Object.values(g).forEach(a=>{const t=a.reduce((x,r)=>x+r.share,0); if(t>0)a.forEach(r=>r.share/=t)}); return rows};
 const POSDATA={}; for(const [k,v] of Object.entries(D.positions)){
   const all=v.players.map((r,i)=>({i,id:r[0],name:(PEOPLE[r[0]]||{}).n||r[1],sn:r[1],team:r[2],league:LG[r[3]],pos:r[4],age:r[5],min:r[6],rel:r[7],lvl:r[8],pv:r[9],sugg:r[10],fit:r[11],cat:r[12],z:r[13],seasons:r[14],flags:r[15],wl:!!r[16],ls:r[17]}));
   if(k==='FB'){
@@ -471,9 +495,9 @@ const POSDATA={}; for(const [k,v] of Object.entries(D.positions)){
     for(const [side,lab,sing,test] of [['L','Left-backs','left-back',x=>x.ls>=0.25],['R','Right-backs','right-back',x=>1-x.ls>=0.25]]){
       const sub=all.filter(test).map((p,j)=>({...p,i:j,orig:p.i})), map=new Map(sub.map(p=>[p.orig,p.i]));
       POSDATA[side+'B']={...v,label:lab,singular:sing,P:sub,refP:all,
-        SQ:v.squads.filter(s=>s[4]===side&&map.has(s[1])).map(([club,i,min,share])=>({club,i:map.get(i),min,share}))};
+        SQ:renorm(v.squads.filter(s=>s[4]===side&&map.has(s[1])&&atClub(s[0],v.players[s[1]][0])).map(([club,i,min,share])=>({club,i:map.get(i),min,share})))};
     }
-  } else POSDATA[k]={...v,P:all,SQ:v.squads.map(([club,i,min,share])=>({club,i,min,share}))};
+  } else POSDATA[k]={...v,P:all,SQ:renorm(v.squads.filter(s=>atClub(s[0],v.players[s[1]][0])).map(([club,i,min,share])=>({club,i,min,share})))};
 }
 // ---------- settings
 const DEF={w:{},lvlW:0.25,lvlRef:75.1,bar:5,relScale:0.6,relTop:0.75,peak:30,gain:2,contract:3};
@@ -573,7 +597,7 @@ function combo(root,onPick){
 }
 // ---------- state
 const A={cand:null,club:'Al Ittihad',role:null,years:null,basis:'contract'};
-const R={role:null,league:'',age:40,rel:0.75,q:'',n:50,wl:false};
+const R={role:null,league:'',nat:'',ft:'',age:40,rel:0.75,q:'',n:50,wl:false};
 
 let curPlayer=null;
 // ---------- views
@@ -702,7 +726,7 @@ function renderAssess(fromInput){
 // ---------- rankings
 $('#k-wl').addEventListener('change',e=>{R.wl=e.target.checked;R.n=50;renderRank()});
 $('#k-league').innerHTML='<option value="">All leagues</option>'+LG.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');
-[['#k-league','league'],['#k-age','age'],['#k-rel','rel'],['#k-q','q']].forEach(([s,k])=>$(s).addEventListener('input',e=>{R[k]=k==='league'||k==='q'?e.target.value:+e.target.value;R.n=50;renderRank()}));
+[['#k-league','league'],['#k-nat','nat'],['#k-ft','ft'],['#k-age','age'],['#k-rel','rel'],['#k-q','q']].forEach(([s,k])=>$(s).addEventListener('input',e=>{R[k]=['league','nat','ft','q'].includes(k)?e.target.value:+e.target.value;R.n=50;renderRank()}));
 $('#k-more').addEventListener('click',()=>{R.n+=50;renderRank()});
 const KS={k:'main',d:-1};
 function renderRank(){
@@ -714,7 +738,9 @@ function renderRank(){
     ...rcats.map(x=>({k:'c:'+x.ci,label:x.c,num:true,cls:'catc'}))];
   if(!cols.some(c=>c.k===KS.k)){KS.k='main';KS.d=-1}
   const val=(p,k)=>k==='name'?p.name:k==='team'?((PEOPLE[p.id]||{}).club||p.team):k==='league'?p.league:k==='age'?p.age:k==='main'?sc[p.i]:k==='pot'?po(p.i).v:k==='growth'?po(p.i).g:SC.cat[+k.slice(2)][p.i];
-  const list=P.filter(p=>(R.wl||!p.wl)&&p.rel>=R.rel&&(!R.league||p.league===R.league)&&(p.age==null||p.age<=R.age)&&(!q||fold(p.name).includes(fold(q))||fold(p.sn).includes(fold(q))||fold(p.team).includes(fold(q))||fold((PEOPLE[p.id]||{}).club).includes(fold(q))))
+  {const nats=[...new Set(P.map(p=>(PEOPLE[p.id]||{}).nat).filter(Boolean).concat(R.nat?[R.nat]:[]))].sort((a,b)=>a.localeCompare(b));
+   $('#k-nat').innerHTML='<option value="">All nationalities</option>'+nats.map(n=>`<option${n===R.nat?' selected':''}>${esc(n)}</option>`).join('');}
+  const list=P.filter(p=>(R.wl||!p.wl)&&p.rel>=R.rel&&(!R.league||p.league===R.league)&&(!R.nat||(PEOPLE[p.id]||{}).nat===R.nat)&&(!R.ft||(PEOPLE[p.id]||{}).ft===R.ft)&&(p.age==null||p.age<=R.age)&&(!q||fold(p.name).includes(fold(q))||fold(p.sn).includes(fold(q))||fold(p.team).includes(fold(q))||fold((PEOPLE[p.id]||{}).club).includes(fold(q))))
     .sort((a,b)=>KS.d*cmp(val(a,KS.k),val(b,KS.k))||sc[b.i]-sc[a.i]);
   sortHead($('#k-th'),cols,KS,()=>{R.n=50;renderRank()});
   $('#k-tb').innerHTML=list.slice(0,R.n).map((p,j)=>{const o=po(p.i);return `<tr class="click" data-i="${p.i}"><td class="n muted">${j+1}</td><td title="${esc(p.name)}"><span class="nm-cell"><strong>${esc(p.name)}</strong>${flagImg((PEOPLE[p.id]||{}).iso)}</span></td><td title="${esc((PEOPLE[p.id]||{}).club||p.team)}"><span class="nm-cell"><span class="tx">${esc((PEOPLE[p.id]||{}).club||p.team)}</span>${crestTM((PEOPLE[p.id]||{}).cid,(PEOPLE[p.id]||{}).club||p.team)}</span></td><td class="muted clip" title="${esc((PEOPLE[p.id]||{}).lg||lgShort(p.league))}">${esc((PEOPLE[p.id]||{}).lg||lgShort(p.league))}</td><td class="ctr">${f1(p.age)}</td><td class="ctr">${scoreCell(sc[p.i])}</td><td class="ctr">${scoreCell(o.v)}</td>${rcats.map(x=>`<td class="catc">${heatCell(SC.cat[x.ci][p.i])}</td>`).join('')}</tr>`}).join('')||`<tr><td colspan="${cols.length}" class="muted">No players match these filters.</td></tr>`;
@@ -777,17 +803,26 @@ function renderPlayer(){
 // ---------- clubs
 $('#c-club').addEventListener('change',renderClubs);
 const CS={k:'share',d:-1};
+const C={role:null};
 function renderClubs(){
   const club=$('#c-club').value, rows=SQ.filter(r=>r.club===club);
-  const cols=[{k:'name',label:'Player'},{k:'age',label:'Age',num:true},{k:'share',label:'Share of minutes',num:true},
-    ...PR.map(([pid,n])=>({k:'r:'+pid,label:n,num:true})),...PR.map(([pid,n])=>({k:'p:'+pid,label:'Potential · '+n.split(' ')[0],num:true})),{k:'pv',label:'PV per 90',num:true},{label:''}];
-  const val=(r,k)=>{const p=P[r.i];return k==='name'?p.name:k==='age'?p.age:k==='share'?r.share:k==='pv'?p.pv:k.startsWith('r:')?SC[k.slice(2)].score[r.i]:pot(k.slice(2),r.i).v};
-  rows.sort((a,b)=>CS.d*cmp(val(a,CS.k),val(b,CS.k)));
+  if(!PR.some(p=>p[0]===C.role))C.role=PR[0][0];
+  seg($('#c-role'),roleOpts,()=>C.role,v=>{C.role=v;renderClubs()});
+  $('#c-crest').innerHTML=crest(club);
+  const sc=SC[C.role].score;
+  const rcats=(PR.find(p=>p[0]===C.role)||[,,[]])[2].map(([c])=>({c,ci:CATS.indexOf(C.role+'|'+c)}));
+  const cols=[{k:'name',label:'Player'},{k:'age',label:'Age',num:true,cls:'ctr'},{k:'share',label:'Share of minutes',num:true,cls:'ctr'},
+    {k:'main',label:ROLE_NAMES[roleIdx(C.role)],num:true,cls:'ctr'},{k:'pot',label:'Potential',num:true,cls:'ctr'},
+    ...rcats.map(x=>({k:'c:'+x.ci,label:x.c,num:true,cls:'catc'}))];
+  if(!cols.some(c=>c.k===CS.k)){CS.k='share';CS.d=-1}
+  const val=(r,k)=>{const p=P[r.i];return k==='name'?p.name:k==='age'?p.age:k==='share'?r.share:k==='main'?sc[r.i]:k==='pot'?pot(C.role,r.i).v:SC.cat[+k.slice(2)][r.i]};
+  rows.sort((a,b)=>CS.d*cmp(val(a,CS.k),val(b,CS.k))||sc[b.i]-sc[a.i]);
   sortHead($('#c-th'),cols,CS,renderClubs);
-  $('#c-tb').innerHTML=rows.map(r=>{const p=P[r.i];return `<tr><td><strong>${esc(p.name)}</strong></td><td class="n">${f1(p.age)}</td><td class="n">${Math.round(r.share*100)}%</td>${PR.map(([pid])=>`<td class="n">${scoreCell(SC[pid].score[r.i])}</td>`).join('')}${PR.map(([pid])=>`<td class="n">${scoreCell(pot(pid,r.i).v)}</td>`).join('')}<td class="n">${f3(p.pv)}</td><td></td></tr>`}).join('');
-  const tot=rows.reduce((a,r)=>a+r.share,0), wavg=f=>rows.reduce((a,r)=>a+r.share*f(r),0)/tot;
-  $('#c-tf').innerHTML=`<tr><td><strong>Minutes-weighted average</strong></td><td></td><td></td>${PR.map(([pid])=>`<td class="n"><strong>${f1(wavg(r=>SC[pid].score[r.i]))}</strong></td>`).join('')}${PR.map(([pid])=>`<td class="n"><strong>${f1(wavg(r=>pot(pid,r.i).v))}</strong></td>`).join('')}<td class="n"><strong>${f3(wavg(r=>P[r.i].pv))}</strong></td><td></td></tr>`;
+  $('#c-tb').innerHTML=rows.map(r=>{const p=P[r.i];return `<tr class="click" data-i="${r.i}"><td title="${esc(p.name)}"><span class="nm-cell"><strong>${esc(p.name)}</strong>${flagImg((PEOPLE[p.id]||{}).iso)}</span></td><td class="ctr">${f1(p.age)}</td><td class="ctr">${Math.round(r.share*100)}%</td><td class="ctr">${scoreCell(sc[r.i])}</td><td class="ctr">${scoreCell(pot(C.role,r.i).v)}</td>${rcats.map(x=>`<td class="catc">${heatCell(SC.cat[x.ci][r.i])}</td>`).join('')}</tr>`}).join('')||`<tr><td colspan="${cols.length}" class="muted">No ${esc(POS.label.toLowerCase())} with minutes for this club who are still there.</td></tr>`;
+  const tot=rows.reduce((a,r)=>a+r.share,0), wavg=f=>{let n=0,d=0;rows.forEach(r=>{const v=f(r);if(v!=null){n+=r.share*v;d+=r.share}});return d?n/d:null};
+  $('#c-tf').innerHTML=rows.length?`<tr><td><strong>Minutes-weighted average</strong></td><td></td><td></td><td class="ctr"><strong>${f1(wavg(r=>sc[r.i]))}</strong></td><td class="ctr"><strong>${f1(wavg(r=>pot(C.role,r.i).v))}</strong></td>${rcats.map(x=>`<td class="catc">${heatCell(wavg(r=>SC.cat[x.ci][r.i]))}</td>`).join('')}</tr>`:'';
 }
+$('#c-tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]'); if(tr){curPlayer=+tr.dataset.i;show('player')}});
 $('#c-assess').addEventListener('click',()=>{A.club=$('#c-club').value;show('assess')});
 // ---------- settings
 function renderSettings(){
@@ -821,7 +856,7 @@ function setPos(k){
   $$('.pos-s').forEach(e=>e.textContent=POS.singular); $$('.pos-p').forEach(e=>e.textContent=POS.label.toLowerCase());
   $('#k-wl-wrap').hidden=!P.some(p=>p.wl); $('#k-wl-txt').textContent=k==='DM'?'Include attacking midfielders never listed as a defensive midfielder':'Include winger-like players never listed as a full-back';
   compute();
-  const d=DEFAULTS[k]||{}; A.role=d.role||PR[0][0]; R.role=PR[0][0]; KS.k='main'; KS.d=-1; CS.k='share'; CS.d=-1;
+  const d=DEFAULTS[k]||{}; A.role=d.role||PR[0][0]; R.role=PR[0][0]; C.role=PR[0][0]; KS.k='main'; KS.d=-1; CS.k='share'; CS.d=-1;
   let c=d.cand&&P.find(p=>p.name===d.cand);
   if(!c){c=P.filter(p=>p.rel>=0.75&&p.age!=null&&p.age<=26&&!p.wl&&!p.league.startsWith('Saudi')).sort((a,b)=>SC[A.role].score[b.i]-SC[A.role].score[a.i])[0]}
   A.cand=c?c.i:0; A.years=null;
