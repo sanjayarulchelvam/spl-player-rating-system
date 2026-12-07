@@ -228,7 +228,17 @@ tbody tr.click{cursor:pointer} tbody tr.click:hover{background:var(--surface-2)}
 .score{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
 .score i{display:inline-block;width:56px;height:6px;border-radius:3px;background:var(--track);position:relative;overflow:hidden}
 .score i b{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:3px}
-.ctr{text-align:center!important} .ctr .score{justify-content:center}
+.ctr{text-align:center!important}
+/* Rankings: fixed column widths so switching roles never shifts or overflows the table; attribute columns share what is left */
+#v-rankings .tbl-wrap table{table-layout:fixed;width:100%}
+#k-th th:nth-child(1){width:44px} #k-th th:nth-child(2){width:180px} #k-th th:nth-child(3){width:170px} #k-th th:nth-child(4){width:140px}
+#k-th th:nth-child(5){width:58px} #k-th th:nth-child(6),#k-th th:nth-child(7){width:116px;white-space:normal}
+#k-th th.catc{width:auto;max-width:none;padding-left:4px;padding-right:4px;letter-spacing:.02em;overflow-wrap:break-word}
+#k-tb td.catc{width:auto;max-width:none}
+#k-tb .clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#k-tb .nm-cell{display:flex;min-width:0;max-width:100%}
+#k-tb .nm-cell>strong,#k-tb .nm-cell>.tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#k-tb .nm-cell>:not(strong):not(.tx){flex-shrink:0} .ctr .score{justify-content:center}
 .catc{text-align:center!important;white-space:normal!important;width:96px;max-width:96px;line-height:1.25} th.catc{vertical-align:middle}
 .heat{display:inline-block;min-width:34px;padding:2px 6px;border-radius:4px;text-align:center;font-variant-numeric:tabular-nums;font-weight:500;color:var(--ink)}
 th.sort{cursor:pointer;user-select:none}
@@ -707,7 +717,7 @@ function renderRank(){
   const list=P.filter(p=>(R.wl||!p.wl)&&p.rel>=R.rel&&(!R.league||p.league===R.league)&&(p.age==null||p.age<=R.age)&&(!q||fold(p.name).includes(fold(q))||fold(p.sn).includes(fold(q))||fold(p.team).includes(fold(q))||fold((PEOPLE[p.id]||{}).club).includes(fold(q))))
     .sort((a,b)=>KS.d*cmp(val(a,KS.k),val(b,KS.k))||sc[b.i]-sc[a.i]);
   sortHead($('#k-th'),cols,KS,()=>{R.n=50;renderRank()});
-  $('#k-tb').innerHTML=list.slice(0,R.n).map((p,j)=>{const o=po(p.i);return `<tr class="click" data-i="${p.i}"><td class="n muted">${j+1}</td><td><span class="nm-cell"><strong>${esc(p.name)}</strong>${flagImg((PEOPLE[p.id]||{}).iso)}</span></td><td><span class="nm-cell">${esc((PEOPLE[p.id]||{}).club||p.team)}${crestTM((PEOPLE[p.id]||{}).cid,(PEOPLE[p.id]||{}).club||p.team)}</span></td><td class="muted">${esc((PEOPLE[p.id]||{}).lg||lgShort(p.league))}</td><td class="ctr">${f1(p.age)}</td><td class="ctr">${scoreCell(sc[p.i])}</td><td class="ctr">${scoreCell(o.v)}</td>${rcats.map(x=>`<td class="catc">${heatCell(SC.cat[x.ci][p.i])}</td>`).join('')}</tr>`}).join('')||`<tr><td colspan="${cols.length}" class="muted">No players match these filters.</td></tr>`;
+  $('#k-tb').innerHTML=list.slice(0,R.n).map((p,j)=>{const o=po(p.i);return `<tr class="click" data-i="${p.i}"><td class="n muted">${j+1}</td><td title="${esc(p.name)}"><span class="nm-cell"><strong>${esc(p.name)}</strong>${flagImg((PEOPLE[p.id]||{}).iso)}</span></td><td title="${esc((PEOPLE[p.id]||{}).club||p.team)}"><span class="nm-cell"><span class="tx">${esc((PEOPLE[p.id]||{}).club||p.team)}</span>${crestTM((PEOPLE[p.id]||{}).cid,(PEOPLE[p.id]||{}).club||p.team)}</span></td><td class="muted clip" title="${esc((PEOPLE[p.id]||{}).lg||lgShort(p.league))}">${esc((PEOPLE[p.id]||{}).lg||lgShort(p.league))}</td><td class="ctr">${f1(p.age)}</td><td class="ctr">${scoreCell(sc[p.i])}</td><td class="ctr">${scoreCell(o.v)}</td>${rcats.map(x=>`<td class="catc">${heatCell(SC.cat[x.ci][p.i])}</td>`).join('')}</tr>`}).join('')||`<tr><td colspan="${cols.length}" class="muted">No players match these filters.</td></tr>`;
   $('#k-count').textContent=`Showing ${Math.min(R.n,list.length)} of ${list.length}`;
   $('#k-more').hidden=R.n>=list.length;
 }
