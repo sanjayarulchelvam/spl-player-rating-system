@@ -228,6 +228,7 @@ tbody tr.click{cursor:pointer} tbody tr.click:hover{background:var(--surface-2)}
 .score{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
 .score i{display:inline-block;width:56px;height:6px;border-radius:3px;background:var(--track);position:relative;overflow:hidden}
 .score i b{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:3px}
+.ctr{text-align:center!important} .ctr .score{justify-content:center}
 .catc{text-align:center!important;white-space:normal!important;width:96px;max-width:96px;line-height:1.25} th.catc{vertical-align:middle}
 .heat{display:inline-block;min-width:34px;padding:2px 6px;border-radius:4px;text-align:center;font-variant-numeric:tabular-nums;font-weight:500;color:var(--ink)}
 th.sort{cursor:pointer;user-select:none}
@@ -329,7 +330,7 @@ th.sort:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 
   <!-- RANKINGS -->
   <section class="view" id="v-rankings" hidden>
-    <div class="stack" style="gap:6px"><h2>Rankings by role</h2><p class="lede">Every <span class="pos-s">centre-back</span> in the data, scored in SPL terms. The columns after Growth rate him on each attribute that makes up the role, on the same scale as the score (50 is average). Click any column heading to sort; click a player to open his profile.</p></div>
+    <div class="stack" style="gap:6px"><h2>Rankings by role</h2><p class="lede">Every <span class="pos-s">centre-back</span> in the data, scored in SPL terms. The columns after Potential rate him on each attribute that makes up the role, on the same scale as the score (50 is average). Click any column heading to sort; click a player to open his profile.</p></div>
     <div class="card ctl-dark rk-bar"><div class="field" style="max-width:none"><span class="lbl">Position</span><div class="seg pos-pick" role="group" aria-label="Position" style="flex-wrap:wrap"></div></div></div>
     <div class="card filters">
       <div class="field"><span class="lbl">Role</span><div class="seg" id="k-role"></div></div>
@@ -698,15 +699,15 @@ function renderRank(){
   const sc=SC[R.role].score, q=R.q.trim().toLowerCase();
   const rcats=(PR.find(p=>p[0]===R.role)||[,,[]])[2].map(([c,w])=>({c,w,ci:CATS.indexOf(R.role+'|'+c)}));
   const PO=new Map(); const po=i=>{if(!PO.has(i))PO.set(i,pot(R.role,i));return PO.get(i)};
-  const cols=[{label:'#',num:true},{k:'name',label:'Player'},{k:'team',label:'Team'},{k:'league',label:'League'},{k:'age',label:'Age',num:true},
-    {k:'main',label:ROLE_NAMES[roleIdx(R.role)],num:true},{k:'pot',label:'Potential',num:true},{k:'growth',label:'Growth',num:true},
+  const cols=[{label:'#',num:true},{k:'name',label:'Player'},{k:'team',label:'Team'},{k:'league',label:'League'},{k:'age',label:'Age',num:true,cls:'ctr'},
+    {k:'main',label:ROLE_NAMES[roleIdx(R.role)],num:true,cls:'ctr'},{k:'pot',label:'Potential',num:true,cls:'ctr'},
     ...rcats.map(x=>({k:'c:'+x.ci,label:x.c,num:true,cls:'catc'}))];
   if(!cols.some(c=>c.k===KS.k)){KS.k='main';KS.d=-1}
   const val=(p,k)=>k==='name'?p.name:k==='team'?((PEOPLE[p.id]||{}).club||p.team):k==='league'?p.league:k==='age'?p.age:k==='main'?sc[p.i]:k==='pot'?po(p.i).v:k==='growth'?po(p.i).g:SC.cat[+k.slice(2)][p.i];
   const list=P.filter(p=>(R.wl||!p.wl)&&p.rel>=R.rel&&(!R.league||p.league===R.league)&&(p.age==null||p.age<=R.age)&&(!q||fold(p.name).includes(fold(q))||fold(p.sn).includes(fold(q))||fold(p.team).includes(fold(q))||fold((PEOPLE[p.id]||{}).club).includes(fold(q))))
     .sort((a,b)=>KS.d*cmp(val(a,KS.k),val(b,KS.k))||sc[b.i]-sc[a.i]);
   sortHead($('#k-th'),cols,KS,()=>{R.n=50;renderRank()});
-  $('#k-tb').innerHTML=list.slice(0,R.n).map((p,j)=>{const o=po(p.i);return `<tr class="click" data-i="${p.i}"><td class="n muted">${j+1}</td><td><span class="nm-cell"><strong>${esc(p.name)}</strong>${flagImg((PEOPLE[p.id]||{}).iso)}</span></td><td><span class="nm-cell">${esc((PEOPLE[p.id]||{}).club||p.team)}${crestTM((PEOPLE[p.id]||{}).cid,(PEOPLE[p.id]||{}).club||p.team)}</span></td><td class="muted">${esc((PEOPLE[p.id]||{}).lg||lgShort(p.league))}</td><td class="n">${f1(p.age)}</td><td class="n">${scoreCell(sc[p.i])}</td><td class="n">${scoreCell(o.v)}</td><td class="n">${o.young?sg(o.g):'<span class="muted">–</span>'}</td>${rcats.map(x=>`<td class="catc">${heatCell(SC.cat[x.ci][p.i])}</td>`).join('')}</tr>`}).join('')||`<tr><td colspan="${cols.length}" class="muted">No players match these filters.</td></tr>`;
+  $('#k-tb').innerHTML=list.slice(0,R.n).map((p,j)=>{const o=po(p.i);return `<tr class="click" data-i="${p.i}"><td class="n muted">${j+1}</td><td><span class="nm-cell"><strong>${esc(p.name)}</strong>${flagImg((PEOPLE[p.id]||{}).iso)}</span></td><td><span class="nm-cell">${esc((PEOPLE[p.id]||{}).club||p.team)}${crestTM((PEOPLE[p.id]||{}).cid,(PEOPLE[p.id]||{}).club||p.team)}</span></td><td class="muted">${esc((PEOPLE[p.id]||{}).lg||lgShort(p.league))}</td><td class="ctr">${f1(p.age)}</td><td class="ctr">${scoreCell(sc[p.i])}</td><td class="ctr">${scoreCell(o.v)}</td>${rcats.map(x=>`<td class="catc">${heatCell(SC.cat[x.ci][p.i])}</td>`).join('')}</tr>`}).join('')||`<tr><td colspan="${cols.length}" class="muted">No players match these filters.</td></tr>`;
   $('#k-count').textContent=`Showing ${Math.min(R.n,list.length)} of ${list.length}`;
   $('#k-more').hidden=R.n>=list.length;
 }
