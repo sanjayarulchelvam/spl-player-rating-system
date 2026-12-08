@@ -110,7 +110,9 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .asx.pl-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"top top" "cmp cmp" "pos for" "ctx sea"}
 .pl-bar{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end}
 .pl-bar .field{min-width:0}
-.ctl-dark.pl-bar,.ctl-dark.rk-bar{background:#1B2A4A}
+.ctl-dark.pl-bar,.ctl-dark.rk-bar,.ctl-dark.filters,.ctl-dark.club-bar{background:#1B2A4A}
+.ctl-dark.club-bar .btn{width:auto}
+.club-bar .seg button{white-space:nowrap;padding:8px 16px}
 .rk-bar .pos-pick button{white-space:nowrap;padding:8px 16px}
 #p-id .pc-por{justify-content:center;gap:14px}
 .ctl-dark.pl-bar .btn{width:auto;flex:0 0 auto;padding:9px 18px}
@@ -360,7 +362,7 @@ th.sort:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   <section class="view" id="v-rankings" hidden>
     <div class="stack" style="gap:6px"><h2>Rankings by role</h2><p class="lede">Every <span class="pos-s">centre-back</span> in the data, scored in SPL terms. The columns after Potential rate him on each attribute that makes up the role, on the same scale as the score (50 is average). Click any column heading to sort; click a player to open his profile.</p></div>
     <div class="card ctl-dark rk-bar"><div class="field" style="max-width:none"><span class="lbl">Position</span><div class="seg pos-pick" role="group" aria-label="Position" style="flex-wrap:wrap"></div></div></div>
-    <div class="card filters">
+    <div class="card ctl-dark filters">
       <div class="field"><span class="lbl">Role</span><div class="seg" id="k-role"></div></div>
       <div class="field"><label for="k-league">League</label><select id="k-league"></select></div>
       <div class="field"><label for="k-nat">Nationality</label><select id="k-nat"></select></div>
@@ -407,7 +409,7 @@ th.sort:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   <section class="view" id="v-clubs" hidden>
     <div class="stack" style="gap:6px"><h2>SPL clubs</h2><p class="lede">Each club's <span class="pos-p">centre-backs</span> who are still at the club, rated in the role you pick. Share of minutes is each player's share of the <span class="pos-s">centre-back</span> minutes these players played for the club in 2025/26 and 2026/27. Click a player to open his profile.</p></div>
     <div class="card ctl-dark rk-bar"><div class="field" style="max-width:none"><span class="lbl">Position</span><div class="seg pos-pick" role="group" aria-label="Position" style="flex-wrap:wrap"></div></div></div>
-    <div class="card club-bar">
+    <div class="card ctl-dark club-bar">
       <div class="club-id"><span class="crest-xl" id="c-crest"></span><div class="field"><label for="c-club">Club</label><select id="c-club"></select></div></div>
       <div class="field"><span class="lbl">Role</span><div class="seg" id="c-role"></div></div>
       <button class="btn ghost" id="c-assess" type="button">Assess a signing for this club</button>
