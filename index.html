@@ -234,8 +234,14 @@ tbody tr.click{cursor:pointer} tbody tr.click:hover{background:var(--surface-2)}
 .club-id .field{width:300px;max-width:100%}
 .crest-xl .crest{width:72px;height:72px;border-radius:14px;font-size:18px}
 .club-bar #c-assess{margin-left:auto}
-.club-tbl{table-layout:fixed;width:100%}
-#c-th th:nth-child(1){width:240px} #c-th th:nth-child(2){width:70px} #c-th th:nth-child(3){width:110px;white-space:normal} #c-th th:nth-child(4),#c-th th:nth-child(5){width:130px;white-space:normal}
+.club-tbl{table-layout:fixed;width:100%;font-size:15px}
+.club-tbl tbody td,.club-tbl tfoot td{padding-top:10px;padding-bottom:10px}
+.club-tbl th{font-size:12px}
+.club-tbl .heat{min-width:42px;padding:4px 8px;font-size:15px}
+.club-tbl .nm-cell{align-items:center;gap:10px}
+.cface{flex:none;width:52px;height:52px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center;font:700 15px var(--f-display);color:var(--muted)}
+.cface img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+#c-th th:nth-child(1){width:290px} #c-th th:nth-child(2){width:70px} #c-th th:nth-child(3){width:110px;white-space:normal} #c-th th:nth-child(4),#c-th th:nth-child(5){width:130px;white-space:normal}
 #c-th th.catc{width:auto;max-width:none;padding-left:4px;padding-right:4px;letter-spacing:.02em;overflow-wrap:break-word}
 #c-tb td.catc,#c-tf td.catc{width:auto;max-width:none}
 #c-tb .nm-cell,#c-tf .nm-cell{display:flex;min-width:0;max-width:100%}
@@ -626,7 +632,7 @@ const clubAbbr=n=>{const w=String(n||'').replace(/[^\p{L}\s-]/gu,'').split(/[\s-
 const person=p=>PEOPLE[p.id]||{};
 // Images kept outside the page: club crests (crests.json) and portraits split into 64 bundles (portraits/<n>.json), loaded on demand
 const ASSET={crests:{},shards:{}};
-let _rr=0; const reAssess=()=>{clearTimeout(_rr); _rr=setTimeout(()=>{if(!$('#v-assess').hidden)renderAssess(true); else if(!$('#v-rankings').hidden)renderRank(); else if(!$('#v-player').hidden)renderPlayer()},60)};
+let _rr=0; const reAssess=()=>{clearTimeout(_rr); _rr=setTimeout(()=>{if(!$('#v-assess').hidden)renderAssess(true); else if(!$('#v-rankings').hidden)renderRank(); else if(!$('#v-player').hidden)renderPlayer(); else if(!$('#v-clubs').hidden)renderClubs()},60)};
 const shardOf=id=>{let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;return h%64};
 function portraitOf(id){const e=PEOPLE[id]||{}; if(e.img)return e.img; if(!e.tm)return null;
   const k=shardOf(id), s=ASSET.shards[k];
@@ -818,7 +824,7 @@ function renderClubs(){
   const val=(r,k)=>{const p=P[r.i];return k==='name'?p.name:k==='age'?p.age:k==='share'?r.share:k==='main'?sc[r.i]:k==='pot'?pot(C.role,r.i).v:SC.cat[+k.slice(2)][r.i]};
   rows.sort((a,b)=>CS.d*cmp(val(a,CS.k),val(b,CS.k))||sc[b.i]-sc[a.i]);
   sortHead($('#c-th'),cols,CS,renderClubs);
-  $('#c-tb').innerHTML=rows.map(r=>{const p=P[r.i];return `<tr class="click" data-i="${r.i}"><td title="${esc(p.name)}"><span class="nm-cell"><strong>${esc(p.name)}</strong>${flagImg((PEOPLE[p.id]||{}).iso)}</span></td><td class="ctr">${f1(p.age)}</td><td class="ctr">${Math.round(r.share*100)}%</td><td class="ctr">${scoreCell(sc[r.i])}</td><td class="ctr">${scoreCell(pot(C.role,r.i).v)}</td>${rcats.map(x=>`<td class="catc">${heatCell(SC.cat[x.ci][r.i])}</td>`).join('')}</tr>`}).join('')||`<tr><td colspan="${cols.length}" class="muted">No ${esc(POS.label.toLowerCase())} with minutes for this club who are still there.</td></tr>`;
+  $('#c-tb').innerHTML=rows.map(r=>{const p=P[r.i];return `<tr class="click" data-i="${r.i}"><td title="${esc(p.name)}"><span class="nm-cell">${(img=>`<span class="cface">${img?`<img src="${img}" alt="">`:esc(initials(p.name))}</span>`)(portraitOf(p.id))}<strong>${esc(p.name)}</strong>${flagImg((PEOPLE[p.id]||{}).iso)}</span></td><td class="ctr">${f1(p.age)}</td><td class="ctr">${Math.round(r.share*100)}%</td><td class="ctr">${scoreCell(sc[r.i])}</td><td class="ctr">${scoreCell(pot(C.role,r.i).v)}</td>${rcats.map(x=>`<td class="catc">${heatCell(SC.cat[x.ci][r.i])}</td>`).join('')}</tr>`}).join('')||`<tr><td colspan="${cols.length}" class="muted">No ${esc(POS.label.toLowerCase())} with minutes for this club who are still there.</td></tr>`;
   const tot=rows.reduce((a,r)=>a+r.share,0), wavg=f=>{let n=0,d=0;rows.forEach(r=>{const v=f(r);if(v!=null){n+=r.share*v;d+=r.share}});return d?n/d:null};
   $('#c-tf').innerHTML=rows.length?`<tr><td><strong>Minutes-weighted average</strong></td><td></td><td></td><td class="ctr"><strong>${f1(wavg(r=>sc[r.i]))}</strong></td><td class="ctr"><strong>${f1(wavg(r=>pot(C.role,r.i).v))}</strong></td>${rcats.map(x=>`<td class="catc">${heatCell(wavg(r=>SC.cat[x.ci][r.i]))}</td>`).join('')}</tr>`:'';
 }
