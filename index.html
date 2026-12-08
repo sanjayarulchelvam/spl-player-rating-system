@@ -869,7 +869,8 @@ function setPos(k){
   curPlayer=A.cand;
   seg($('#a-role'),roleOpts,()=>A.role,v=>{A.role=v;renderAssess()});
   seg($('#k-role'),roleOpts,()=>R.role,v=>{R.role=v;R.n=50;renderRank()});
-  $('#c-club').innerHTML=CLUBS.map(c=>`<option>${esc(c)}</option>`).join(''); $('#c-club').value=CLUBS.includes(A.club)?A.club:CLUBS[0];
+  const prevClub=$('#c-club').value; // keep the club picked on the SPL clubs page when the position changes
+  $('#c-club').innerHTML=CLUBS.map(c=>`<option>${esc(c)}</option>`).join(''); $('#c-club').value=CLUBS.includes(prevClub)?prevClub:CLUBS.includes(A.club)?A.club:CLUBS[0];
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.pos-pick button[data-k]'); if(b&&b.dataset.k!==POSK){setPos(b.dataset.k); const v=VIEWS.find(x=>!$('#v-'+x).hidden)||'assess'; render(v)}});
 let p0='CB'; try{p0=localStorage.getItem('pace-qc-pos')||'CB'}catch(e){} if(!POSDATA[p0])p0='CB';
